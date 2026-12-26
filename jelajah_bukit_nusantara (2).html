@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Jelajah Bukit Nusantara</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b18;font-family:system-ui,Arial;color:#fff;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:linear-gradient(135deg,rgba(5,45,36,.88),rgba(8,28,25,.78));border:1px solid #ffffff30;border-radius:13px;padding:9px 12px;box-shadow:0 5px 20px #0005;backdrop-filter:blur(8px)}
+#brand{font-weight:800;letter-spacing:.3px;font-size:14px}#place{font-size:12px;color:#cfe5d9;margin-top:2px}
+#stats{min-width:150px;font-size:11px;color:#e8f4e9} .bar{height:6px;background:#ffffff2b;border-radius:8px;margin:4px 0 7px;overflow:hidden}.fill{height:100%;width:100%;border-radius:8px;background:#f5b84b}
+#mission{position:absolute;top:92px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#f2e8c9;color:#23382e;padding:9px 18px;border-radius:4px 14px 4px 14px;font-weight:800;box-shadow:0 4px 12px #0005;font-size:14px}
+#hint{position:absolute;left:50%;top:140px;transform:translateX(-50%);font-size:11px;color:#fff;background:#102c24aa;padding:5px 10px;border-radius:20px;white-space:nowrap}
+#bottom{position:absolute;bottom:16px;left:14px;right:14px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}
+#joy{width:116px;height:116px;border-radius:50%;border:2px solid #ffffff75;background:#173b3370;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffbd45;border:3px solid #e69b25;left:32px;top:32px;box-shadow:0 3px 8px #0006}
+#actions{display:flex;gap:8px;align-items:end;pointer-events:auto}
+.action{border:1px solid #ffffff55;background:#073c30e8;color:white;border-radius:12px;padding:12px 14px;font-weight:700;min-width:68px;box-shadow:0 4px 10px #0005}
+#walk{background:#ffc34f;color:#18382d;min-width:112px;height:54px;font-size:13px}
+#toast{position:absolute;left:50%;bottom:148px;transform:translateX(-50%);background:#092d25e8;border:1px solid #ffffff33;padding:10px 14px;border-radius:12px;font-size:12px;display:none;max-width:90%;text-align:center}
+#start{position:absolute;inset:0;background:linear-gradient(#09251b99,#071a16df),radial-gradient(ellipse at center,#466b4d,#0a211a);display:flex;align-items:center;justify-content:center;padding:24px}
+#card{max-width:420px;background:#082c23ed;border:1px solid #ffffff35;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0008}
+#card h1{font-size:27px;line-height:1.1;margin:0 0 8px}#card p{color:#d2e4d8;font-size:14px;line-height:1.5}
+#startBtn{width:100%;border:0;border-radius:12px;padding:14px;background:#ffc34f;color:#17382d;font-weight:900;font-size:16px;margin-top:10px}
+#mini{position:absolute;right:12px;top:90px;width:84px;height:84px;border-radius:50%;border:2px solid #ffffff77;background:#153d32bb;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;color:#dff3e5}
+@media(min-width:700px){#joy{width:140px;height:140px}#knob{left:42px;top:42px}#bottom{left:28px;right:28px}#mission{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top">
+ <div class="panel"><div id="brand">🌿 JELAJAH BUKIT NUSANTARA</div><div id="place">Kawasan perbukitan tropis • Indonesia</div></div>
+ <div class="panel" id="stats">ENERGI <span id="energyN">100%</span><div class="bar"><div class="fill" id="energy"></div></div>AIR <span id="waterN">100%</span><div class="bar"><div class="fill" id="water" style="background:#55c7e8"></div></div></div>
+</div>
+<div id="mission">▲ POS PENDAKIAN 1 · 320 m</div><div id="hint">Ikuti jalur setapak menuju puncak bukit</div>
+<div id="mini">KOMPAS<br>▲ UTARA</div>
+<div id="toast"></div>
+<div id="bottom"><div id="joy"><div id="knob"></div></div><div id="actions"><button class="action" id="walk">🚶 JALAN OTOMATIS</button><button class="action" id="run">🏃 LARI</button></div></div>
+<div id="start"><div id="card"><h1>Jelajah Bukit<br>Nusantara</h1><p>Petualangan pendakian 3D di perbukitan Indonesia. Jelajahi hutan tropis, ikuti jalur tanah, temukan pos pendakian, dan capai puncak.</p><p><b>Kontrol:</b> geser joystick untuk bergerak, tombol LARI untuk berlari. Tekan Jalan Otomatis untuk melanjutkan perjalanan.</p><button id="startBtn">MULAI PENDAKIAN</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4c0);scene.fog=new THREE.Fog(0x9bc4c0,42,190);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9f4ff,0x52613a,2.0));
+const sun=new THREE.DirectionalLight(0xffe1ad,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+function mat(c,rough=1){return new THREE.MeshStandardMaterial({color:c,roughness:rough})}
+const grass=mat(0x536d3c),grass2=mat(0x71834b),soil=mat(0x74533a),rockmat=mat(0x77786a),bark=mat(0x60432e),leaf=mat(0x285b3b),leaf2=mat(0x397044),wood=mat(0x8a6440);
+function heightAt(x,z){return 1.2+Math.sin(x*.052)*2.2+Math.cos(z*.047)*2.7+Math.sin((x+z)*.025)*2.2+Math.max(0,Math.sin(z*.018))*3}
+const groundGeo=new THREE.PlaneGeometry(260,260,100,100);groundGeo.rotateX(-Math.PI/2);
+const pos=groundGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}groundGeo.computeVertexNormals();
+const ground=new THREE.Mesh(groundGeo,grass);ground.receiveShadow=true;scene.add(ground);
+// distant ridges
+for(let r=0;r<5;r++){const ridge=new THREE.Mesh(new THREE.ConeGeometry(34+r*8,24+r*5,7),mat([0x587967,0x668778,0x789487][r%3]));ridge.position.set(-85+r*43,8,-105-r*10);ridge.scale.z=1.8;scene.add(ridge)}
+// winding trail
+const pts=[];for(let i=0;i<=90;i++){let z=30-i*1.35;let x=Math.sin(i*.105)*7;pts.push(new THREE.Vector3(x,heightAt(x,z)+.13,z))}
+const trail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,1.35,8,false),soil);trail.receiveShadow=true;scene.add(trail);
+const pathEdge=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,1.42,8,false),new THREE.MeshStandardMaterial({color:0x92704b,roughness:1}));pathEdge.scale.set(1,.12,1);pathEdge.position.y=.04;scene.add(pathEdge);
+// vegetation and rocks, avoiding trail center
+let seed=71;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function tree(x,z,s=1){const y=heightAt(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.25*s,2.2*s,6),bark);trunk.position.set(x,y+1.1*s,z);trunk.castShadow=true;scene.add(trunk);for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.ConeGeometry((1.15-k*.12)*s,2.1*s,7),k%2?leaf:leaf2);crown.position.set(x,y+(2.1+k*.63)*s,z);crown.castShadow=true;scene.add(crown)}}
+for(let i=0;i<155;i++){let x=(rand()-.5)*150,z=(rand()-.5)*150;let onTrail=Math.abs(x-Math.sin((30-z)/1.35*.105)*7)<4;if(!onTrail)tree(x,z,.65+rand()*.8)}
+for(let i=0;i<110;i++){let x=(rand()-.5)*130,z=(rand()-.5)*130;if(Math.abs(x)<5)continue;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+rand()*.8,0),rockmat);rock.position.set(x,heightAt(x,z)+.25,z);rock.scale.y=.55;rock.rotation.set(rand(),rand(),rand());rock.castShadow=true;scene.add(rock)}
+// ferns / shrubs
+for(let i=0;i<100;i++){let x=(rand()-.5)*100,z=(rand()-.5)*100;if(Math.abs(x)<4)continue;let bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.35+rand()*.45,1),mat(rand()>.5?0x6d853f:0x9a813d));bush.position.set(x,heightAt(x,z)+.3,z);bush.scale.y=.65;scene.add(bush)}
+// checkpoint gate at trail end
+function post(x,z,label){let y=heightAt(x,z);const group=new THREE.Group();function beam(w,h,d,px,py,pz){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wood);m.position.set(px,py,pz);m.castShadow=true;group.add(m)}beam( .28,3.1,.28,-2,1.55,0);beam(.28,3.1,.28,2,1.55,0);beam(4.3,.3,.35,0,3.05,0);beam(.22,1.2,.22,0,3.75,0);group.position.set(x,y,z);scene.add(group);const board=new THREE.Mesh(new THREE.BoxGeometry(3.4,.65,.18),mat(0xeadbb4));board.position.set(x,y+2.4,z);scene.add(board);const canvas=document.createElement('canvas');canvas.width=512;canvas.height=100;let c=canvas.getContext('2d');c.fillStyle='#254637';c.font='bold 46px Arial';c.textAlign='center';c.fillText(label,256,65);let tex=new THREE.CanvasTexture(canvas);let sign=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.62),new THREE.MeshBasicMaterial({map:tex,transparent:true}));sign.position.set(x,y+2.4,z+.105);scene.add(sign)}
+post(0,-86,'POS PENDAKIAN 1');
+// player group
+const player=new THREE.Group();scene.add(player);
+const shirt=mat(0xd66c2f),pants=mat(0x354b50),skin=mat(0x9a6849),pack=mat(0x173f54),dark=mat(0x202a2b);
+function capsule(radius,length,material,x,y,z){let m=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,4,8),material);m.position.set(x,y,z);m.castShadow=true;player.add(m);return m}
+const torso=capsule(.38,.75,shirt,0,1.55,0);capsule(.2,.38,skin,0,2.25,0);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),skin);head.position.set(0,2.55,0);head.castShadow=true;player.add(head);
+let hair=new THREE.Mesh(new THREE.SphereGeometry(.245,12,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.62,0);player.add(hair);
+let backpack=new THREE.Mesh(new THREE.BoxGeometry(.62,.85,.32),pack);backpack.position.set(0,1.68,.36);backpack.castShadow=true;player.add(backpack);
+let strap=new THREE.Mesh(new THREE.BoxGeometry(.68,.12,.36),mat(0xc1a16c));strap.position.set(0,1.25,.35);player.add(strap);
+const legs=[];for(let x of [-.17,.17]){let l=capsule(.13,.55,pants,x,.65,0);legs.push(l)}
+player.position.set(0,heightAt(0,30),30);
+camera.position.set(0,5,38);
+let yaw=0,moveX=0,moveY=0,auto=false,running=false,energy=100,water=100,walkTime=0,toastTimer=0;
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyActive=false;
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;let len=Math.hypot(dx,dy),max=r.width*.34;if(len>max){dx*=max/len;dy*=max/len}knob.style.left=(r.width/2-24+dx)+'px';knob.style.top=(r.height/2-24+dy)+'px';moveX=dx/max;moveY=dy/max;auto=false}
+joy.addEventListener('pointerdown',e=>{joyActive=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joyActive)joyMove(e)});function joyEnd(){joyActive=false;moveX=moveY=0;knob.style.left='32px';knob.style.top='32px';if(innerWidth>700){knob.style.left='42px';knob.style.top='42px'}}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+document.getElementById('walk').onclick=()=>{auto=!auto;document.getElementById('walk').textContent=auto?'⏸ BERHENTI':'🚶 JALAN OTOMATIS'};
+const runBtn=document.getElementById('run');runBtn.addEventListener('pointerdown',()=>running=true);['pointerup','pointerleave','pointercancel'].forEach(ev=>runBtn.addEventListener(ev,()=>running=false));
+function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';toastTimer=3}
+document.getElementById('startBtn').onclick=()=>{document.getElementById('start').style.display='none';showToast('Pendakian dimulai! Ikuti jalur menuju pos pertama.')};
+const clock=new THREE.Clock();let elapsed=0;
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+let forward=(auto?1:0)+(-moveY),side=moveX;let inputLen=Math.hypot(forward,side);if(inputLen>1){forward/=inputLen;side/=inputLen}
+let speed=running&&energy>1?7:3.3;if(running&&inputLen>.1)energy=Math.max(0,energy-dt*9);else energy=Math.min(100,energy+dt*3.5);water=Math.max(0,water-dt*.055);
+let dir=new THREE.Vector3(side,0,-forward);if(inputLen>.05){dir.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(dir,speed*dt);yaw=Math.atan2(dir.x,-dir.z);player.rotation.y=yaw;walkTime+=dt*speed*1.8;legs[0].rotation.x=Math.sin(walkTime)*.55;legs[1].rotation.x=-Math.sin(walkTime)*.55;torso.position.y=1.55+Math.abs(Math.sin(walkTime))*.035}else{legs.forEach(l=>l.rotation.x=0)}
+let x=player.position.x,z=player.position.z;player.position.y=heightAt(x,z);
+let desired=new THREE.Vector3(x+Math.sin(yaw)*.5,player.position.y+4.1,z+7.5);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(x,player.position.y+1.35,z-1.2);
+document.getElementById('energy').style.width=energy+'%';document.getElementById('energyN').textContent=Math.round(energy)+'%';document.getElementById('water').style.width=water+'%';document.getElementById('waterN').textContent=Math.round(water)+'%';
+if(z<-72){document.getElementById('mission').textContent='✓ POS PENDAKIAN 1 TERCAPAI';document.getElementById('hint').textContent='Pos pertama ditemukan! Jelajahi bukit di sekitarmu.'}
+else{document.getElementById('mission').textContent='▲ POS PENDAKIAN 1 · '+Math.max(0,Math.round((30-z)*3.1))+' m'}
+if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.display='none'}
+renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+</script>
+</body></html>
