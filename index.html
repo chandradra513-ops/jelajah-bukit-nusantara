@@ -1,106 +1,164 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Jelajah Bukit Nusantara</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Jelajah Bukit Nusantara 0.2</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b18;font-family:system-ui,Arial;color:#fff;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block}
-#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.panel{background:linear-gradient(135deg,rgba(5,45,36,.88),rgba(8,28,25,.78));border:1px solid #ffffff30;border-radius:13px;padding:9px 12px;box-shadow:0 5px 20px #0005;backdrop-filter:blur(8px)}
-#brand{font-weight:800;letter-spacing:.3px;font-size:14px}#place{font-size:12px;color:#cfe5d9;margin-top:2px}
-#stats{min-width:150px;font-size:11px;color:#e8f4e9} .bar{height:6px;background:#ffffff2b;border-radius:8px;margin:4px 0 7px;overflow:hidden}.fill{height:100%;width:100%;border-radius:8px;background:#f5b84b}
-#mission{position:absolute;top:92px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#f2e8c9;color:#23382e;padding:9px 18px;border-radius:4px 14px 4px 14px;font-weight:800;box-shadow:0 4px 12px #0005;font-size:14px}
-#hint{position:absolute;left:50%;top:140px;transform:translateX(-50%);font-size:11px;color:#fff;background:#102c24aa;padding:5px 10px;border-radius:20px;white-space:nowrap}
-#bottom{position:absolute;bottom:16px;left:14px;right:14px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}
-#joy{width:116px;height:116px;border-radius:50%;border:2px solid #ffffff75;background:#173b3370;position:relative;pointer-events:auto;touch-action:none}
-#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffbd45;border:3px solid #e69b25;left:32px;top:32px;box-shadow:0 3px 8px #0006}
-#actions{display:flex;gap:8px;align-items:end;pointer-events:auto}
-.action{border:1px solid #ffffff55;background:#073c30e8;color:white;border-radius:12px;padding:12px 14px;font-weight:700;min-width:68px;box-shadow:0 4px 10px #0005}
-#walk{background:#ffc34f;color:#18382d;min-width:112px;height:54px;font-size:13px}
-#toast{position:absolute;left:50%;bottom:148px;transform:translateX(-50%);background:#092d25e8;border:1px solid #ffffff33;padding:10px 14px;border-radius:12px;font-size:12px;display:none;max-width:90%;text-align:center}
-#start{position:absolute;inset:0;background:linear-gradient(#09251b99,#071a16df),radial-gradient(ellipse at center,#466b4d,#0a211a);display:flex;align-items:center;justify-content:center;padding:24px}
-#card{max-width:420px;background:#082c23ed;border:1px solid #ffffff35;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0008}
-#card h1{font-size:27px;line-height:1.1;margin:0 0 8px}#card p{color:#d2e4d8;font-size:14px;line-height:1.5}
-#startBtn{width:100%;border:0;border-radius:12px;padding:14px;background:#ffc34f;color:#17382d;font-weight:900;font-size:16px;margin-top:10px}
-#mini{position:absolute;right:12px;top:90px;width:84px;height:84px;border-radius:50%;border:2px solid #ffffff77;background:#153d32bb;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;color:#dff3e5}
-@media(min-width:700px){#joy{width:140px;height:140px}#knob{left:42px;top:42px}#bottom{left:28px;right:28px}#mission{font-size:16px}}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15251f;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;color:#fff}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:linear-gradient(135deg,#102f29e8,#10231fd9);border:1px solid #ffffff35;border-radius:13px;padding:9px 12px;box-shadow:0 4px 18px #0005;backdrop-filter:blur(7px)}
+#brand{font-weight:850;font-size:12px;letter-spacing:.4px}#region{font-size:10px;color:#c8dbd0;margin-top:2px}
+#stats{width:148px;font-size:10px;color:#e5eee8}.meter{height:5px;background:#ffffff2c;border-radius:8px;margin:3px 0 6px;overflow:hidden}.fill{height:100%;width:100%;background:#e9b64b;border-radius:8px}
+#mission{position:fixed;top:83px;left:50%;transform:translateX(-50%);background:#f0e4c6;color:#25382e;padding:8px 15px;border-radius:3px 13px 3px 13px;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 3px 12px #0005}
+#hint{position:fixed;top:125px;left:50%;transform:translateX(-50%);font-size:10px;background:#102c25b8;padding:5px 10px;border-radius:20px;white-space:nowrap;color:#f2f5ef}
+#controls{position:fixed;bottom:16px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#joy{width:112px;height:112px;border:2px solid #ffffff70;border-radius:50%;background:#193d337a;position:relative;pointer-events:auto;touch-action:none}
+#knob{width:46px;height:46px;border-radius:50%;background:#ffbd49;border:3px solid #df9226;position:absolute;left:31px;top:31px;box-shadow:0 3px 8px #0008}
+#actions{display:flex;gap:7px;align-items:end;pointer-events:auto}
+button{border:1px solid #ffffff45;border-radius:11px;padding:12px 13px;font-weight:850;font-size:12px;background:#103b30ed;color:white;box-shadow:0 4px 10px #0005}
+button:active{transform:translateY(1px)}#auto{background:#ffc24d;color:#20372b;min-width:115px;height:50px}#run{min-width:65px;height:50px}
+#toast{position:fixed;bottom:140px;left:50%;transform:translateX(-50%);background:#0c3028eF;border:1px solid #ffffff40;padding:9px 13px;border-radius:12px;font-size:11px;display:none;max-width:90%;text-align:center}
+#intro{position:fixed;inset:0;background:linear-gradient(120deg,#071d18d9,#0c2b20b8),url('') center/cover;display:flex;align-items:center;justify-content:center;padding:22px}
+#introCard{max-width:400px;background:#0a2c24ed;border:1px solid #ffffff3b;border-radius:20px;padding:23px;box-shadow:0 18px 55px #0009}
+#introCard h1{font-size:26px;line-height:1.1;margin:0 0 8px}#introCard p{font-size:13px;color:#d4e4d9;line-height:1.5}#start{width:100%;border:0;background:#ffc24d;color:#20372b;padding:14px;font-size:15px;margin-top:8px}
+#quality{position:fixed;right:10px;top:83px;font-size:9px;color:#e3eee7;background:#102d26b8;padding:5px 8px;border-radius:20px;pointer-events:none}
+@media(min-width:700px){#joy{width:138px;height:138px}#knob{left:44px;top:44px}#controls{left:28px;right:28px}#brand{font-size:14px}#stats{width:175px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="top">
- <div class="panel"><div id="brand">🌿 JELAJAH BUKIT NUSANTARA</div><div id="place">Kawasan perbukitan tropis • Indonesia</div></div>
- <div class="panel" id="stats">ENERGI <span id="energyN">100%</span><div class="bar"><div class="fill" id="energy"></div></div>AIR <span id="waterN">100%</span><div class="bar"><div class="fill" id="water" style="background:#55c7e8"></div></div></div>
+<div id="hud">
+ <div class="panel"><div id="brand">🌿 JELAJAH BUKIT NUSANTARA · 0.2</div><div id="region">Jalur perbukitan tropis Indonesia</div></div>
+ <div class="panel" id="stats">STAMINA <span id="staminaN">100%</span><div class="meter"><div class="fill" id="stamina"></div></div>AIR <span id="waterN">100%</span><div class="meter"><div class="fill" id="water" style="background:#56c9e8"></div></div></div>
 </div>
-<div id="mission">▲ POS PENDAKIAN 1 · 320 m</div><div id="hint">Ikuti jalur setapak menuju puncak bukit</div>
-<div id="mini">KOMPAS<br>▲ UTARA</div>
+<div id="mission">▲ MENUJU POS PENDAKIAN 1</div><div id="hint">Gunakan joystick untuk mengikuti jalur</div><div id="quality">GRAFIS ADAPTIVE</div>
 <div id="toast"></div>
-<div id="bottom"><div id="joy"><div id="knob"></div></div><div id="actions"><button class="action" id="walk">🚶 JALAN OTOMATIS</button><button class="action" id="run">🏃 LARI</button></div></div>
-<div id="start"><div id="card"><h1>Jelajah Bukit<br>Nusantara</h1><p>Petualangan pendakian 3D di perbukitan Indonesia. Jelajahi hutan tropis, ikuti jalur tanah, temukan pos pendakian, dan capai puncak.</p><p><b>Kontrol:</b> geser joystick untuk bergerak, tombol LARI untuk berlari. Tekan Jalan Otomatis untuk melanjutkan perjalanan.</p><button id="startBtn">MULAI PENDAKIAN</button></div></div>
+<div id="controls"><div id="joy"><div id="knob"></div></div><div id="actions"><button id="auto">🚶 JALAN OTOMATIS</button><button id="run">🏃 LARI</button></div></div>
+<div id="intro"><div id="introCard"><h1>Jelajah Bukit<br>Nusantara 0.2</h1><p>Versi peningkatan dengan material lebih alami, pencahayaan lembut, karakter pendaki berartikulasi, animasi langkah halus, dan kualitas grafis adaptif untuk Android.</p><p><b>Kontrol:</b> geser joystick untuk bergerak. Tahan tombol LARI untuk berlari. Tekan Jalan Otomatis untuk mengikuti jalur.</p><button id="start">MULAI PENDAKIAN</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+const lowPower=isMobile && (navigator.hardwareConcurrency||4)<=6;
+const pixelRatio=Math.min(devicePixelRatio||1,lowPower?1.15:1.55);
+const shadows=!lowPower;
 const mount=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4c0);scene.fog=new THREE.Fog(0x9bc4c0,42,190);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9f4ff,0x52613a,2.0));
-const sun=new THREE.DirectionalLight(0xffe1ad,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
-function mat(c,rough=1){return new THREE.MeshStandardMaterial({color:c,roughness:rough})}
-const grass=mat(0x536d3c),grass2=mat(0x71834b),soil=mat(0x74533a),rockmat=mat(0x77786a),bark=mat(0x60432e),leaf=mat(0x285b3b),leaf2=mat(0x397044),wood=mat(0x8a6440);
-function heightAt(x,z){return 1.2+Math.sin(x*.052)*2.2+Math.cos(z*.047)*2.7+Math.sin((x+z)*.025)*2.2+Math.max(0,Math.sin(z*.018))*3}
-const groundGeo=new THREE.PlaneGeometry(260,260,100,100);groundGeo.rotateX(-Math.PI/2);
-const pos=groundGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}groundGeo.computeVertexNormals();
-const ground=new THREE.Mesh(groundGeo,grass);ground.receiveShadow=true;scene.add(ground);
-// distant ridges
-for(let r=0;r<5;r++){const ridge=new THREE.Mesh(new THREE.ConeGeometry(34+r*8,24+r*5,7),mat([0x587967,0x668778,0x789487][r%3]));ridge.position.set(-85+r*43,8,-105-r*10);ridge.scale.z=1.8;scene.add(ridge)}
-// winding trail
-const pts=[];for(let i=0;i<=90;i++){let z=30-i*1.35;let x=Math.sin(i*.105)*7;pts.push(new THREE.Vector3(x,heightAt(x,z)+.13,z))}
-const trail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,1.35,8,false),soil);trail.receiveShadow=true;scene.add(trail);
-const pathEdge=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,1.42,8,false),new THREE.MeshStandardMaterial({color:0x92704b,roughness:1}));pathEdge.scale.set(1,.12,1);pathEdge.position.y=.04;scene.add(pathEdge);
-// vegetation and rocks, avoiding trail center
-let seed=71;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-function tree(x,z,s=1){const y=heightAt(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.25*s,2.2*s,6),bark);trunk.position.set(x,y+1.1*s,z);trunk.castShadow=true;scene.add(trunk);for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.ConeGeometry((1.15-k*.12)*s,2.1*s,7),k%2?leaf:leaf2);crown.position.set(x,y+(2.1+k*.63)*s,z);crown.castShadow=true;scene.add(crown)}}
-for(let i=0;i<155;i++){let x=(rand()-.5)*150,z=(rand()-.5)*150;let onTrail=Math.abs(x-Math.sin((30-z)/1.35*.105)*7)<4;if(!onTrail)tree(x,z,.65+rand()*.8)}
-for(let i=0;i<110;i++){let x=(rand()-.5)*130,z=(rand()-.5)*130;if(Math.abs(x)<5)continue;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+rand()*.8,0),rockmat);rock.position.set(x,heightAt(x,z)+.25,z);rock.scale.y=.55;rock.rotation.set(rand(),rand(),rand());rock.castShadow=true;scene.add(rock)}
-// ferns / shrubs
-for(let i=0;i<100;i++){let x=(rand()-.5)*100,z=(rand()-.5)*100;if(Math.abs(x)<4)continue;let bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.35+rand()*.45,1),mat(rand()>.5?0x6d853f:0x9a813d));bush.position.set(x,heightAt(x,z)+.3,z);bush.scale.y=.65;scene.add(bush)}
-// checkpoint gate at trail end
-function post(x,z,label){let y=heightAt(x,z);const group=new THREE.Group();function beam(w,h,d,px,py,pz){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wood);m.position.set(px,py,pz);m.castShadow=true;group.add(m)}beam( .28,3.1,.28,-2,1.55,0);beam(.28,3.1,.28,2,1.55,0);beam(4.3,.3,.35,0,3.05,0);beam(.22,1.2,.22,0,3.75,0);group.position.set(x,y,z);scene.add(group);const board=new THREE.Mesh(new THREE.BoxGeometry(3.4,.65,.18),mat(0xeadbb4));board.position.set(x,y+2.4,z);scene.add(board);const canvas=document.createElement('canvas');canvas.width=512;canvas.height=100;let c=canvas.getContext('2d');c.fillStyle='#254637';c.font='bold 46px Arial';c.textAlign='center';c.fillText(label,256,65);let tex=new THREE.CanvasTexture(canvas);let sign=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.62),new THREE.MeshBasicMaterial({map:tex,transparent:true}));sign.position.set(x,y+2.4,z+.105);scene.add(sign)}
-post(0,-86,'POS PENDAKIAN 1');
-// player group
-const player=new THREE.Group();scene.add(player);
-const shirt=mat(0xd66c2f),pants=mat(0x354b50),skin=mat(0x9a6849),pack=mat(0x173f54),dark=mat(0x202a2b);
-function capsule(radius,length,material,x,y,z){let m=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,4,8),material);m.position.set(x,y,z);m.castShadow=true;player.add(m);return m}
-const torso=capsule(.38,.75,shirt,0,1.55,0);capsule(.2,.38,skin,0,2.25,0);
-let head=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),skin);head.position.set(0,2.55,0);head.castShadow=true;player.add(head);
-let hair=new THREE.Mesh(new THREE.SphereGeometry(.245,12,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.62,0);player.add(hair);
-let backpack=new THREE.Mesh(new THREE.BoxGeometry(.62,.85,.32),pack);backpack.position.set(0,1.68,.36);backpack.castShadow=true;player.add(backpack);
-let strap=new THREE.Mesh(new THREE.BoxGeometry(.68,.12,.36),mat(0xc1a16c));strap.position.set(0,1.25,.35);player.add(strap);
-const legs=[];for(let x of [-.17,.17]){let l=capsule(.13,.55,pants,x,.65,0);legs.push(l)}
-player.position.set(0,heightAt(0,30),30);
-camera.position.set(0,5,38);
-let yaw=0,moveX=0,moveY=0,auto=false,running=false,energy=100,water=100,walkTime=0,toastTimer=0;
-const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyActive=false;
-function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;let len=Math.hypot(dx,dy),max=r.width*.34;if(len>max){dx*=max/len;dy*=max/len}knob.style.left=(r.width/2-24+dx)+'px';knob.style.top=(r.height/2-24+dy)+'px';moveX=dx/max;moveY=dy/max;auto=false}
-joy.addEventListener('pointerdown',e=>{joyActive=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joyActive)joyMove(e)});function joyEnd(){joyActive=false;moveX=moveY=0;knob.style.left='32px';knob.style.top='32px';if(innerWidth>700){knob.style.left='42px';knob.style.top='42px'}}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-document.getElementById('walk').onclick=()=>{auto=!auto;document.getElementById('walk').textContent=auto?'⏸ BERHENTI':'🚶 JALAN OTOMATIS'};
-const runBtn=document.getElementById('run');runBtn.addEventListener('pointerdown',()=>running=true);['pointerup','pointerleave','pointercancel'].forEach(ev=>runBtn.addEventListener(ev,()=>running=false));
-function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';toastTimer=3}
-document.getElementById('startBtn').onclick=()=>{document.getElementById('start').style.display='none';showToast('Pendakian dimulai! Ikuti jalur menuju pos pertama.')};
-const clock=new THREE.Clock();let elapsed=0;
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
-let forward=(auto?1:0)+(-moveY),side=moveX;let inputLen=Math.hypot(forward,side);if(inputLen>1){forward/=inputLen;side/=inputLen}
-let speed=running&&energy>1?7:3.3;if(running&&inputLen>.1)energy=Math.max(0,energy-dt*9);else energy=Math.min(100,energy+dt*3.5);water=Math.max(0,water-dt*.055);
-let dir=new THREE.Vector3(side,0,-forward);if(inputLen>.05){dir.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(dir,speed*dt);yaw=Math.atan2(dir.x,-dir.z);player.rotation.y=yaw;walkTime+=dt*speed*1.8;legs[0].rotation.x=Math.sin(walkTime)*.55;legs[1].rotation.x=-Math.sin(walkTime)*.55;torso.position.y=1.55+Math.abs(Math.sin(walkTime))*.035}else{legs.forEach(l=>l.rotation.x=0)}
-let x=player.position.x,z=player.position.z;player.position.y=heightAt(x,z);
-let desired=new THREE.Vector3(x+Math.sin(yaw)*.5,player.position.y+4.1,z+7.5);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(x,player.position.y+1.35,z-1.2);
-document.getElementById('energy').style.width=energy+'%';document.getElementById('energyN').textContent=Math.round(energy)+'%';document.getElementById('water').style.width=water+'%';document.getElementById('waterN').textContent=Math.round(water)+'%';
-if(z<-72){document.getElementById('mission').textContent='✓ POS PENDAKIAN 1 TERCAPAI';document.getElementById('hint').textContent='Pos pertama ditemukan! Jelajahi bukit di sekitarmu.'}
-else{document.getElementById('mission').textContent='▲ POS PENDAKIAN 1 · '+Math.max(0,Math.round((30-z)*3.1))+' m'}
-if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.display='none'}
-renderer.render(scene,camera)}
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb9b5);
+scene.fog=new THREE.FogExp2(0xa5bdb5,0.0085);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,350);
+const renderer=new THREE.WebGLRenderer({antialias:!lowPower,powerPreference:'high-performance'});
+renderer.setPixelRatio(pixelRatio);renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+renderer.shadowMap.enabled=shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+mount.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdcebe7,0x59624b,1.8));
+const sun=new THREE.DirectionalLight(0xffe2bd,2.25);sun.position.set(-35,55,25);sun.castShadow=shadows;
+sun.shadow.mapSize.set(lowPower?512:1024,lowPower?512:1024);
+sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;sun.shadow.bias=-.00025;scene.add(sun);
+const fillLight=new THREE.DirectionalLight(0xc7e1e8,.55);fillLight.position.set(30,20,-25);scene.add(fillLight);
+
+const mat=(color,roughness=1,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const soil=mat(0x765b43),soilDark=mat(0x584532),grass=mat(0x536a3e),bark=mat(0x51402e),leafMats=[mat(0x254e35),mat(0x315e3b),mat(0x416d43),mat(0x587a49)],stone=mat(0x77796f),fernMat=mat(0x71834b);
+function terrainH(x,z){return 1.0+Math.sin(x*.047)*1.6+Math.cos(z*.041)*2.0+Math.sin((x+z)*.023)*1.6+Math.max(0,-z-8)*.045+Math.sin(z*.12+x*.07)*.18}
+const terrainGeo=new THREE.PlaneGeometry(210,220,100,105);terrainGeo.rotateX(-Math.PI/2);
+const a=terrainGeo.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),z=a.getZ(i);a.setY(i,terrainH(x,z))}terrainGeo.computeVertexNormals();
+const terrain=new THREE.Mesh(terrainGeo,grass);terrain.receiveShadow=true;scene.add(terrain);
+
+// Distant layered ridges
+for(let i=0;i<6;i++){let ridge=new THREE.Mesh(new THREE.ConeGeometry(27+i*5,20+i*3,9),mat([0x638174,0x718b7b,0x80988b][i%3]));ridge.position.set(-95+i*38,8,-105-i*8);ridge.scale.z=1.8;scene.add(ridge)}
+// Natural winding path ribbon
+function pathX(z){return Math.sin((30-z)*.075)*5.5+Math.sin((30-z)*.025)*2}
+const pathPoints=[];for(let z=34;z>=-105;z-=1.5){let x=pathX(z);pathPoints.push(new THREE.Vector3(x,terrainH(x,z)+.09,z))}
+const pathCurve=new THREE.CatmullRomCurve3(pathPoints);
+const pathMesh=new THREE.Mesh(new THREE.TubeGeometry(pathCurve,260,1.05,7,false),soil);pathMesh.receiveShadow=true;scene.add(pathMesh);
+// subtle trail shoulders
+for(let side of [-1,1]){const pts=[];for(let z=34;z>=-105;z-=2){let x=pathX(z)+side*1.12;pts.push(new THREE.Vector3(x,terrainH(x,z)+.07,z))}const line=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,.055,5,false),soilDark);scene.add(line)}
+// Deterministic foliage placement, instanced for mobile performance
+let seed=28;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const treeCount=lowPower?95:155;
+const trunkGeo=new THREE.CylinderGeometry(.12,.2,2.8,7);
+const crownGeo=new THREE.ConeGeometry(1.15,2.6,8);
+const trunkInst=new THREE.InstancedMesh(trunkGeo,bark,treeCount);
+const crownInst=leafMats.map(m=>new THREE.InstancedMesh(crownGeo,m,treeCount));
+const dummy=new THREE.Object3D();let counts=[0,0,0,0];
+for(let i=0;i<treeCount;i++){let x=(rand()-.5)*135,z=-108+rand()*145;if(Math.abs(x-pathX(z))<4.3) x+=x>0?5:-5;let y=terrainH(x,z),s=.75+rand()*.65;
+dummy.position.set(x,y+1.35*s,z);dummy.scale.set(s,s,s);dummy.rotation.y=rand()*Math.PI;dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix);
+let type=Math.floor(rand()*4),idx=counts[type]++;dummy.position.set(x,y+3.0*s,z);dummy.scale.set(s,s,s);dummy.rotation.y=rand()*Math.PI;dummy.updateMatrix();crownInst[type].setMatrixAt(idx,dummy.matrix);
+}
+trunkInst.count=treeCount;scene.add(trunkInst);crownInst.forEach((m,i)=>{m.count=counts[i];scene.add(m)});
+// Bushes and rocks as instanced meshes
+const shrubGeo=new THREE.IcosahedronGeometry(.45,1),shrubInst=new THREE.InstancedMesh(shrubGeo,fernMat,lowPower?100:170);
+for(let i=0;i<shrubInst.count;i++){let x=(rand()-.5)*120,z=-100+rand()*135;if(Math.abs(x-pathX(z))<3.2)x+=6;dummy.position.set(x,terrainH(x,z)+.25,z);let s=.4+rand()*.8;dummy.scale.set(s,s*.65,s);dummy.rotation.set(rand(),rand(),rand());dummy.updateMatrix();shrubInst.setMatrixAt(i,dummy.matrix)}scene.add(shrubInst);
+const rockInst=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.5,0),stone,lowPower?65:110);
+for(let i=0;i<rockInst.count;i++){let x=(rand()-.5)*125,z=-105+rand()*140;if(Math.abs(x-pathX(z))<3.5)x+=5;dummy.position.set(x,terrainH(x,z)+.22,z);dummy.scale.set(.45+rand()*.9,.25+rand()*.45,.4+rand()*.7);dummy.rotation.set(rand(),rand(),rand());dummy.updateMatrix();rockInst.setMatrixAt(i,dummy.matrix)}scene.add(rockInst);
+
+// checkpoint gate
+function checkpoint(z,label){let x=pathX(z),y=terrainH(x,z),g=new THREE.Group();const wood=mat(0x725338);function beam(w,h,d,px,py,pz){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wood);m.position.set(px,py,pz);m.castShadow=shadows;g.add(m)}beam(.2,2.9,.2,-1.7,1.45,0);beam(.2,2.9,.2,1.7,1.45,0);beam(3.7,.22,.22,0,2.9,0);g.position.set(x,y,z);scene.add(g);const board=new THREE.Mesh(new THREE.BoxGeometry(2.7,.55,.12),mat(0xe4d3ad));board.position.set(x,y+2.25,z);scene.add(board);const c=document.createElement('canvas');c.width=512;c.height=100;let ctx=c.getContext('2d');ctx.fillStyle='#244535';ctx.font='bold 48px sans-serif';ctx.textAlign='center';ctx.fillText(label,256,67);let tex=new THREE.CanvasTexture(c);let sign=new THREE.Mesh(new THREE.PlaneGeometry(2.55,.5),new THREE.MeshBasicMaterial({map:tex,transparent:true}));sign.position.set(x,y+2.25,z+.07);scene.add(sign)}
+checkpoint(-75,'POS 1');
+
+// Detailed articulated hiker model made from shaped meshes (no external model download)
+const hiker=new THREE.Group();scene.add(hiker);
+const skin=mat(0x9b684b),shirt=mat(0xc56b36),pants=mat(0x34434a),boot=mat(0x292d2b),pack=mat(0x183e4b),packTrim=mat(0xc4a16b),hair=mat(0x202421);
+function mesh(geo,material,parent,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=shadows;m.receiveShadow=true;parent.add(m);return m}
+const torso=mesh(new THREE.CapsuleGeometry(.31,.63,5,10),shirt,hiker,0,1.42,0);torso.scale.set(1,1.12,.78);
+const neck=mesh(new THREE.CylinderGeometry(.09,.11,.18,9),skin,hiker,0,1.94,0);
+const head=mesh(new THREE.SphereGeometry(.235,14,12),skin,hiker,0,2.17,0);head.scale.set(.92,1.1,.92);
+mesh(new THREE.SphereGeometry(.24,14,9,0,Math.PI*2,0,Math.PI*.58),hair,hiker,0,2.23,-.015);
+const cap=mesh(new THREE.SphereGeometry(.25,12,7,0,Math.PI*2,0,Math.PI*.28),mat(0x283a32),hiker,0,2.34,0);cap.scale.set(1,.5,1);
+const packBody=mesh(new THREE.BoxGeometry(.56,.78,.31),pack,hiker,0,1.48,.31);packBody.rotation.x=-.06;
+mesh(new THREE.BoxGeometry(.62,.12,.35),packTrim,hiker,0,1.09,.31);
+mesh(new THREE.BoxGeometry(.52,.15,.34),mat(0x244d59),hiker,0,1.91,.3);
+for(let s of [-1,1]){let strap=mesh(new THREE.BoxGeometry(.075,.67,.08),packTrim,hiker,s*.25,1.53,.12);strap.rotation.z=s*.13}
+const arms=[],legs=[];
+function limb(parent,rad,len,material){const pivot=new THREE.Group();pivot.position.copy(parent);hiker.add(pivot);const part=mesh(new THREE.CapsuleGeometry(rad,len,4,8),material,pivot,0,-len*.43,0);return pivot}
+for(let s of [-1,1]){let arm=limb(new THREE.Vector3(s*.39,1.72,0),.105,.48,shirt);arms.push(arm);let hand=mesh(new THREE.SphereGeometry(.095,8,8),skin,arm,0,-.55,0);
+ let leg=limb(new THREE.Vector3(s*.17,.91,0),.135,.55,pants);legs.push(leg);mesh(new THREE.BoxGeometry(.24,.15,.36),boot,leg,0,-.65,-.055);
+}
+// hiking stick in right hand
+const stickPivot=new THREE.Group();stickPivot.position.set(.48,1.2,-.02);hiker.add(stickPivot);mesh(new THREE.CylinderGeometry(.025,.035,.92,7),mat(0x6b5136),stickPivot,0,-.42,-.1);
+hiker.position.set(pathX(30),terrainH(pathX(30),30),30);
+
+// Touch controls
+let axisX=0,axisY=0,auto=false,running=false,stamina=100,water=100,walkPhase=0,toastTime=0;
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyDown=false;
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,L=Math.hypot(dx,dy),max=r.width*.34;if(L>max){dx*=max/L;dy*=max/L}axisX=dx/max;axisY=dy/max;knob.style.left=(r.width/2-23+dx)+'px';knob.style.top=(r.height/2-23+dy)+'px';auto=false;document.getElementById('auto').textContent='🚶 JALAN OTOMATIS'}
+joy.addEventListener('pointerdown',e=>{joyDown=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joyDown)joyMove(e)});function joyUp(){joyDown=false;axisX=axisY=0;knob.style.left=(joy.clientWidth/2-23)+'px';knob.style.top=(joy.clientHeight/2-23)+'px'}joy.addEventListener('pointerup',joyUp);joy.addEventListener('pointercancel',joyUp);
+document.getElementById('auto').onclick=()=>{auto=!auto;document.getElementById('auto').textContent=auto?'⏸ BERHENTI':'🚶 JALAN OTOMATIS'};
+const run=document.getElementById('run');run.addEventListener('pointerdown',e=>{e.preventDefault();running=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>run.addEventListener(ev,()=>running=false));
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';toastTime=3}
+document.getElementById('start').onclick=()=>{document.getElementById('intro').style.display='none';toast('Pendakian dimulai. Ikuti jalur menuju Pos 1.')};
+
+// Smooth movement, slope-following, spring camera
+const clock=new THREE.Clock();let yaw=0,camVel=new THREE.Vector3(),lastCheckpoint=false;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);
+ let forward=(auto?1:0)+Math.max(0,-axisY),side=axisX;let mag=Math.hypot(forward,side);if(mag>1){forward/=mag;side/=mag}
+ const moving=mag>.06;const fast=running&&stamina>1&&moving;const speed=fast?4.7:2.35;
+ if(moving){let local=new THREE.Vector3(side,0,-forward);local.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);let desiredYaw=Math.atan2(local.x,-local.z);yaw=THREE.MathUtils.dampAngle(yaw,desiredYaw,8,dt);hiker.position.x+=local.x*speed*dt;hiker.position.z+=local.z*speed*dt;walkPhase+=dt*(fast?10:6.2);stamina=Math.max(0,stamina-dt*(fast?8:1.3))}
+ else stamina=Math.min(100,stamina+dt*4.5);
+ water=Math.max(0,water-dt*.035);
+ const x=hiker.position.x,z=hiker.position.z;hiker.position.y=terrainH(x,z);hiker.rotation.y=yaw;
+ const stride=moving?Math.sin(walkPhase)*.48:0;legs[0].rotation.x=stride;legs[1].rotation.x=-stride;arms[0].rotation.x=-stride*.75;arms[1].rotation.x=stride*.75;torso.position.y=1.42+(moving?Math.abs(Math.sin(walkPhase*2))*.018:0);packBody.rotation.x=-.06+(moving?Math.sin(walkPhase*2)*.025:0);stickPivot.rotation.x=moving?Math.sin(walkPhase)*.12:0;
+ // Camera follows smoothly from behind
+ const behind=new THREE.Vector3(Math.sin(yaw)*.35,0,Math.cos(yaw)*6.4);
+ const camTarget=new THREE.Vector3(x+behind.x,hiker.position.y+3.05,z+behind.z);
+ camera.position.lerp(camTarget,1-Math.exp(-4.5*dt));
+ const look=new THREE.Vector3(x,hiker.position.y+1.35,z-1.4);camera.lookAt(look);
+ // HUD
+ document.getElementById('stamina').style.width=stamina+'%';document.getElementById('staminaN').textContent=Math.round(stamina)+'%';document.getElementById('water').style.width=water+'%';document.getElementById('waterN').textContent=Math.round(water)+'%';
+ const distance=Math.max(0,Math.round((30-z)*2.4));document.getElementById('mission').textContent=z<-70?'✓ POS PENDAKIAN 1 TERCAPAI':'▲ MENUJU POS PENDAKIAN 1 · '+distance+' m';
+ if(z<-70&&!lastCheckpoint){lastCheckpoint=true;toast('Pos Pendakian 1 tercapai! Jelajahi area sekitar.')}
+ if(z>-60)lastCheckpoint=false;
+ if(toastTime>0){toastTime-=dt;if(toastTime<=0)document.getElementById('toast').style.display='none'}
+ // Subtle wind movement in distant light
+ renderer.render(scene,camera);
+}
 animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,lowPower?1.15:1.55))});
 </script>
-</body></html>
+</body>
+</html>
